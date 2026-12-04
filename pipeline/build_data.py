@@ -101,7 +101,7 @@ def main():
     lat = "(bbox.ymin + bbox.ymax) / 2" if has("bbox") else "NULL"
     lon = "(bbox.xmin + bbox.xmax) / 2" if has("bbox") else "NULL"
     brand = "brand.names.primary" if has("brand") else "NULL"
-    srcds = "array_to_string(list_distinct(list_transform(sources, s -> s.dataset)), '|')" if has("sources") else "NULL"
+    srcds = "array_to_string(list_distinct(list_transform(sources, lambda s: s.dataset)), '|')" if has("sources") else "NULL"
 
     contact = " OR ".join(f"len({c}) > 0" for c in ("phones", "websites", "emails", "socials") if has(c))
     where = [f"({contact})", "names.primary IS NOT NULL", "addresses[1].country IS NOT NULL"]
