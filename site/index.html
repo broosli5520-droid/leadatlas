@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>LeadAtlas — Business Leads from Anywhere</title>
+  <meta name="description" content="Search businesses in any country, city and category. Get name, address, phone, email, website and social links, then export to Excel." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="top">
+    <div class="wrap top-inner">
+      <div class="brand"><span class="logo">LA</span> LeadAtlas</div>
+      <nav>
+        <button class="link" data-open="myleads">My list (<span id="listCount">0</span>)</button>
+        <button class="link" data-open="about">How it works</button>
+        <button class="link" data-open="legal">Data &amp; legal</button>
+      </nav>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="wrap">
+      <h1>Find business leads anywhere in the world</h1>
+      <p class="sub">Type what you need, for example <em>dentists in Dubai</em> or <em>software houses in Lahore</em>.</p>
+      <p class="datainfo" id="dataInfo">Loading data info…</p>
+
+      <form id="searchForm" class="search" autocomplete="off">
+        <input id="q" class="q" placeholder="e.g. restaurants in London" aria-label="Search" />
+        <button class="btn primary" id="goBtn" type="submit">Search</button>
+      </form>
+
+      <details class="advanced">
+        <summary>Advanced options</summary>
+        <div class="adv-grid">
+          <label>Category
+            <input id="cat" list="catList" placeholder="Any category or keyword" />
+            <datalist id="catList"></datalist>
+          </label>
+          <label>Location (city, area or country)
+            <input id="loc" placeholder="e.g. Karachi, Pakistan" />
+          </label>
+          <label>Max results
+            <select id="limit">
+              <option>100</option><option selected>500</option><option>1000</option><option>3000</option><option>10000</option><option>50000</option>
+            </select>
+          </label>
+          <label>Radius if area not found
+            <select id="radius">
+              <option value="3000">3 km</option><option value="10000" selected>10 km</option><option value="25000">25 km</option><option value="50000">50 km</option>
+            </select>
+          </label>
+          <label class="check"><input type="checkbox" id="onlyNew" checked /> Skip leads already in my list</label>
+          <label class="check"><input type="checkbox" id="autoEnrich" checked /> Check websites &amp; find emails automatically</label>
+          <label class="check"><input type="checkbox" id="srcWorld" checked /> World business data (Overture Maps)</label>
+          <label class="check"><input type="checkbox" id="srcOsm" checked /> Live map data (OpenStreetMap)</label>
+        </div>
+      </details>
+      <div class="chips" id="chips"></div>
+    </div>
+  </section>
+
+  <main class="wrap">
+    <div id="status" class="status hidden"></div>
+
+    <section id="results" class="hidden">
+      <div class="stats" id="stats"></div>
+
+      <div class="toolbar">
+        <input id="filterText" class="filter" placeholder="Filter results…" />
+        <label class="check"><input type="checkbox" id="fPhone" /> Has phone</label>
+        <label class="check"><input type="checkbox" id="fEmail" /> Has email</label>
+        <label class="check"><input type="checkbox" id="fWeb" /> Has website</label>
+        <label class="check"><input type="checkbox" id="fSocial" /> Has social</label>
+        <label class="check"><input type="checkbox" id="fAlive" /> Hide dead websites</label>
+        <span class="spacer"></span>
+        <button class="btn" id="enrichBtn">Check &amp; find emails</button>
+        <button class="btn" id="csvBtn" title="Download only these search results">This search (CSV)</button>
+        <button class="btn" id="addBtn" title="Add new leads from this search to My list">Add to my list</button>
+        <button class="btn primary" id="xlsxBtn" title="Adds new leads from this search, then downloads the whole list as one Excel file">Download my list (<span id="listCount2">0</span>) Excel</button>
+      </div>
+
+      <div class="table-wrap">
+        <table id="table">
+          <thead>
+            <tr>
+              <th>#</th><th>Business</th><th>Category</th><th>Phone</th><th>Email</th>
+              <th>Website</th><th>Social</th><th>Address</th><th>Map</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="attrib">Contains <a href="https://overturemaps.org" target="_blank" rel="noopener">Overture Maps Foundation</a> data (CDLA-Permissive-2.0 / Apache-2.0) and data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> (ODbL), plus public contact details from each business's own website.</p>
+    </section>
+
+    <section id="empty" class="empty">
+      <div class="cards">
+        <div class="card"><b>1. Search</b><p>Any category, any city, any country, in one search bar.</p></div>
+        <div class="card"><b>2. Enrich</b><p>We visit each business's own website and collect its public email and social links.</p></div>
+        <div class="card"><b>3. Export</b><p>Download a clean Excel or CSV file, ready to use or sell.</p></div>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="myleads">
+    <h2>My list</h2>
+    <p>My list collects leads into <b>one Excel file</b>. Each time you search again, only leads that are <b>not already in the list</b> are shown and added, so the file grows with new leads and never repeats the old ones. To get all businesses again, start a new list.</p>
+    <label class="field">List name (for example the client's name)
+      <input id="listName" class="filter" placeholder="e.g. Ali Traders — Dubai restaurants" />
+    </label>
+    <div class="dlg-actions">
+      <button class="btn primary" id="exportListBtn">Download list as Excel</button>
+      <button class="btn" id="backupBtn">Backup</button>
+    </div>
+    <div class="dlg-actions">
+      <label class="btn">Continue an old Excel file…<input type="file" id="importFile" accept=".xlsx,.xls,.csv,.json" hidden /></label>
+      <span class="op">Load a LeadAtlas Excel you downloaded before; new searches will add only leads that are not in it.</span>
+    </div>
+    <div class="dlg-actions">
+      <button class="btn" id="newListBtn">Start a new list</button>
+    </div>
+    <p id="myMsg" class="op"></p>
+    <button class="btn" data-close>Close</button>
+  </dialog>
+
+  <dialog id="about">
+    <h2>How it works</h2>
+    <ol>
+      <li>Your search is turned into a category and a location.</li>
+      <li>Businesses come from two open sources: the worldwide Overture Maps places data (from Meta, Microsoft, Foursquare and others, refreshed every month) and OpenStreetMap live map data.</li>
+      <li>Only places marked <b>open</b>, with enough confidence and at least one contact channel, are kept.</li>
+      <li>For each business with a website, LeadAtlas checks that the website is online, reads public emails and social links from its home and contact pages (obeying robots.txt), and checks that each email's domain really accepts mail.</li>
+      <li>The same business from different sources is merged into one row. Use <b>My list</b> to build one Excel file across many searches: repeat searches add only leads that are not already in the file.</li>
+    </ol>
+    <p><b>Tip:</b> Big cities and well-mapped countries give the most results. For huge areas (a whole country), use a smaller max-results first.</p>
+    <button class="btn" data-close>Close</button>
+  </dialog>
+
+  <dialog id="legal">
+    <h2>Data &amp; legal</h2>
+    <ul>
+      <li>Overture Maps places data is licensed CDLA-Permissive-2.0 (Foursquare-sourced records: Apache-2.0). OpenStreetMap data is under the Open Database License (ODbL). Every export includes a "Sources &amp; Licenses" sheet; keep it with the data when you pass it on.</li>
+      <li>Overture only includes places without personal identifying information.</li>
+      <li>Emails and social links come only from each business's own public website. Pages blocked by robots.txt are skipped.</li>
+      <li>LeadAtlas does not copy other directories (Google Maps, Manta, Justdial, Yellow Pages, etc.), because their terms forbid it.</li>
+      <li>When you email or call leads, follow the law of the lead's country (for example GDPR in Europe and CAN-SPAM in the USA): say who you are and give an easy way to opt out.</li>
+    </ul>
+    <button class="btn" data-close>Close</button>
+  </dialog>
+
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" defer></script>
+  <script src="categories.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
