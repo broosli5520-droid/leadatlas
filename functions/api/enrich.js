@@ -70,10 +70,9 @@ async function loadRobots(origin) {
 async function getHtml(url) {
   try {
     const r = await fetchWithTimeout(url, 8000);
-    if (!r.ok) return null;
     const ct = r.headers.get("content-type") || "";
-    if (!ct.includes("html")) return null;
-    return { html: (await r.text()).slice(0, MAX_HTML), finalUrl: r.url || url };
+    if (!r.ok || !ct.includes("html")) return { html: "", finalUrl: r.url || url, status: r.status };
+    return { html: (await r.text()).slice(0, MAX_HTML), finalUrl: r.url || url, status: r.status };
   } catch {
     return null;
   }
@@ -159,7 +158,7 @@ export async function onRequestGet({ request }) {
   }
 
   const home = await getHtml(start.href);
-  if (!home) return json({ ok: false, siteUp: false, emails: [], phones: [], socials: {} });
+  if (!home || !home.html) return json({ ok: false, siteUp: home ? ![404, 410].includes(home.status) : false, emails: [], phones: [], socials: {} });
 
   const result = extract(home.html, home.finalUrl);
   const pages = result.contactLinks
@@ -170,7 +169,7 @@ export async function onRequestGet({ request }) {
     const u = new URL(p);
     if (!(await robotsAllows(u.origin, u.pathname))) continue;
     const page = await getHtml(p);
-    if (!page) continue;
+    if (!page || !page.html) continue;
     const r = extract(page.html, page.finalUrl);
     result.emails = [...new Set([...result.emails, ...r.emails])];
     result.phones = [...new Set([...result.phones, ...r.phones])];
