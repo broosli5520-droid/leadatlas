@@ -349,7 +349,7 @@
     let lastErr;
     for (const ep of OVERPASS) {
       try {
-        const r = await fetch(ep, { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded; charset=UTF-8" }, body: "data=" + encodeURIComponent(query) });
+        const r = await fetch(ep, { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded; charset=UTF-8" }, body: "data=" + encodeURIComponent(query), signal: AbortSignal.timeout(30000) });
         if (r.status === 429 || r.status >= 500) { lastErr = new Error("Map server busy (" + r.status + ")"); continue; }
         if (!r.ok) throw new Error("Map search failed (" + r.status + ")");
         const data = await r.json();
@@ -429,7 +429,7 @@
       }
       if ($("#srcOsm").checked) {
         const { filters } = buildFilters(what);
-        tasks.push(runOverpass(buildOverpass(filters, geo, Math.min(want, 3000), radius))
+        tasks.push(Promise.race([runOverpass(buildOverpass(filters, geo, Math.min(want, 3000), radius)), new Promise((_, rej) => setTimeout(() => rej(new Error("no response in 40s")), 40000))])
           .then((els) => els.map((e) => fromOsm(e, geo, label)).filter((l) => l.name))
           .catch((e) => { notes.push("Live map: " + e.message); return []; }));
       }
