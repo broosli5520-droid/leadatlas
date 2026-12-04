@@ -70,15 +70,16 @@ async function loadRobots(origin) {
 async function getHtml(url) {
   try {
     const r = await fetchWithTimeout(url, 8000);
+    if (!r.ok) return null;
     const ct = r.headers.get("content-type") || "";
-    if (!r.ok || !ct.includes("html")) return { html: "", finalUrl: r.url || url, status: r.status };
-    return { html: (await r.text()).slice(0, MAX_HTML), finalUrl: r.url || url, status: r.status };
+    if (!ct.includes("html")) return null;
+    return { html: (await r.text()).slice(0, MAX_HTML), finalUrl: r.url || url };
   } catch {
     return null;
   }
 }
 
-const BAD_EMAIL = /\.(png|jpe?g|gif|webp|svg|avif|css|js)$|@(2x|3x)|example\.(com|org)|sentry|wixpress|domain\.com|email\.com|yourdomain|godaddy|@[0-9.]+$/i;
+const BAD_EMAIL = /\.(png|jpe?g|gif|webp|svg|avif|css|js)$|@(2x|3x)|example\.(com|org)|sentry|wixpress|domain\.com|email\.com|yourdomain|godaddy|^(your|my)[._-]?(email|name|mail)@|^(user|test|someone|name|john\.?doe|jane\.?doe)@(gmail|yahoo|hotmail|outlook|example|domain|email)\.|@[0-9.]+$/i;
 
 function decodeCfEmail(hex) {
   const key = parseInt(hex.slice(0, 2), 16);
@@ -158,7 +159,7 @@ export async function onRequestGet({ request }) {
   }
 
   const home = await getHtml(start.href);
-  if (!home || !home.html) return json({ ok: false, siteUp: home ? ![404, 410].includes(home.status) : false, emails: [], phones: [], socials: {} });
+  if (!home) return json({ ok: false, siteUp: false, emails: [], phones: [], socials: {} });
 
   const result = extract(home.html, home.finalUrl);
   const pages = result.contactLinks
@@ -169,7 +170,7 @@ export async function onRequestGet({ request }) {
     const u = new URL(p);
     if (!(await robotsAllows(u.origin, u.pathname))) continue;
     const page = await getHtml(p);
-    if (!page || !page.html) continue;
+    if (!page) continue;
     const r = extract(page.html, page.finalUrl);
     result.emails = [...new Set([...result.emails, ...r.emails])];
     result.phones = [...new Set([...result.phones, ...r.phones])];
